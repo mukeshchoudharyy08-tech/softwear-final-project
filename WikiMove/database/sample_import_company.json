@@ -1,0 +1,14 @@
+[
+  {
+    "external_page_id": "COMP-2001",
+    "title": "Zero-Downtime Database Failover Guide",
+    "old_url": "https://legacy-wiki.company.local/pages/comp-2001",
+    "last_updated_at": "2026-11-20",
+    "team_code": "TEAM-08",
+    "owner_email": "reviewer.team08@wikimove.local",
+    "category": "Runbooks",
+    "tags": ["database", "failover", "dr"],
+    "content": "Primary failover runbook. Related: https://legacy-wiki.company.local/pages/demo-wiki-00002",
+    "is_critical": true
+  }
+]

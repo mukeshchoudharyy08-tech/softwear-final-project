@@ -1,0 +1,41 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "WikiMove API (Case Study No. 90)",
+    "version": "1.0.0",
+    "description": "Enterprise Knowledge Base Migration, Triage, Ownership & Link Validation API"
+  },
+  "paths": {
+    "/api/health": { "get": { "summary": "System health check" } },
+    "/api/auth/login": { "post": { "summary": "Authenticate and obtain JWT" } },
+    "/api/auth/me": { "get": { "summary": "Get current authenticated user profile" } },
+    "/api/auth/users": { "get": { "summary": "List users" }, "post": { "summary": "Create user (Admin/PM/CTO)" } },
+    "/api/import": { "post": { "summary": "FR-01: Bulk CSV or JSON wiki page import" } },
+    "/api/import/batches": { "get": { "summary": "FR-01: List import batches" } },
+    "/api/pages": { "get": { "summary": "FR-02/FR-03: Search and filter wiki pages" } },
+    "/api/pages/{id}": { "get": { "summary": "FR-02: Get wiki page with full history" }, "patch": { "summary": "FR-02: Update page metadata" } },
+    "/api/pages/{id}/transition": { "post": { "summary": "Transition page lifecycle state" } },
+    "/api/teams": { "get": { "summary": "FR-04: List 12 teams with workload metrics" } },
+    "/api/teams/assign/{pageId}": { "post": { "summary": "FR-04/FR-11: Assign team, owner, and backup owner" } },
+    "/api/teams/bulk-assign": { "post": { "summary": "FR-04: Bulk assign team/owners" } },
+    "/api/triage/rules": { "get": { "summary": "FR-05: List configurable triage rules" } },
+    "/api/triage/rules/{id}": { "patch": { "summary": "FR-05: Update triage rule" } },
+    "/api/triage/recommend/{pageId}": { "get": { "summary": "FR-05: Evaluate Decision Table recommendation" } },
+    "/api/triage/start-review/{pageId}": { "post": { "summary": "FR-06: Start page review" } },
+    "/api/triage/decide/{pageId}": { "post": { "summary": "FR-05/FR-06: Submit KEEP/ARCHIVE/DELETE decision" } },
+    "/api/triage/decisions/{decisionId}/review": { "post": { "summary": "FR-06: Approve or reject decision" } },
+    "/api/triage/execute-disposition/{pageId}": { "post": { "summary": "Execute Approved Archive or Approved Delete" } },
+    "/api/migration/queue/{pageId}": { "post": { "summary": "FR-07: Enqueue Approved Keep page" } },
+    "/api/migration/queue-approved": { "post": { "summary": "FR-07: Enqueue all Approved Keep pages" } },
+    "/api/migration/run/{jobId}": { "post": { "summary": "FR-08: Run single migration job via adapter" } },
+    "/api/migration/run-queued": { "post": { "summary": "FR-08: Run all queued migration jobs" } },
+    "/api/links": { "get": { "summary": "FR-09: List internal link validation records" } },
+    "/api/links/scan": { "post": { "summary": "FR-09: Scan all pages for internal links" } },
+    "/api/links/{id}/repair": { "post": { "summary": "FR-09: Map old-to-new URL and repair broken link" } },
+    "/api/risks": { "get": { "summary": "List exposure-ranked risks, issues, and fallback milestones" } },
+    "/api/reporting/dashboard": { "get": { "summary": "FR-10: Live dashboard KPIs and Case Study baseline" } },
+    "/api/reporting/settings": { "get": { "summary": "List project settings" } },
+    "/api/reporting/export": { "get": { "summary": "Export full verified fallback snapshot" } },
+    "/api/audit": { "get": { "summary": "FR-11: Query immutable audit logs" } }
+  }
+}

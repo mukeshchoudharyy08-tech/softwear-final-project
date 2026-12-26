@@ -1,0 +1,55 @@
+sequenceDiagram
+    title Triage and Migrate a Page (with Archive & Delete Alternative Paths)
+    actor Reviewer as Engineering Team Reviewer / TW
+    participant PageSvc as Page Management Module
+    participant TriageSvc as Triage & Review Module
+    participant MigSvc as Migration Engine
+    participant Adapter as PlatformAdapter (LocalDemo)
+    participant LinkSvc as Link Validation Module
+    participant AuditSvc as Audit & Logging Module
+
+    Reviewer->>PageSvc: 1. Select page (Pending Review)
+    PageSvc-->>Reviewer: Return WikiPage + BVA age evaluation
+    Reviewer->>TriageSvc: 2. startReview(pageId)
+    TriageSvc->>PageSvc: Transition status -> Under Review
+    TriageSvc->>AuditSvc: record(START_REVIEW)
+
+    Reviewer->>TriageSvc: 3. submitTriageDecision(decision, rationale, flags)
+    TriageSvc->>TriageSvc: Evaluate Decision Table & Age Safeguard
+    TriageSvc-->>Reviewer: Decision created (PENDING / APPROVED)
+
+    Reviewer->>TriageSvc: 4. approveOrRejectDecision(decisionId, APPROVED)
+    TriageSvc->>AuditSvc: record(DECISION_APPROVED)
+
+    alt Decision == KEEP
+        TriageSvc->>PageSvc: Status -> Approved Keep
+        Reviewer->>MigSvc: 5. enqueuePage(pageId)
+        MigSvc->>PageSvc: Verify guard: status == Approved Keep & owner != null
+        MigSvc->>PageSvc: Status -> Queued for Migration
+        Reviewer->>MigSvc: 6. runMigrationJob(jobId)
+        MigSvc->>PageSvc: Status -> Migrating
+        MigSvc->>Adapter: migratePage(payload)
+        alt Adapter Succeeds
+            Adapter-->>MigSvc: {success: true, targetUrl, checksum}
+            MigSvc->>PageSvc: Status -> Migrated, set new_url
+            MigSvc->>LinkSvc: Update target links -> REDIRECTED
+            MigSvc->>AuditSvc: record(MIGRATE_SUCCEEDED)
+            MigSvc-->>Reviewer: Final Status: Migrated
+        else Adapter Fails
+            Adapter-->>MigSvc: {success: false, errorMessage}
+            MigSvc->>PageSvc: Status -> Migration Failed
+            MigSvc->>AuditSvc: record(MIGRATE_FAILED)
+            MigSvc-->>Reviewer: Retryable (Migration Failed)
+        end
+    else Decision == ARCHIVE
+        TriageSvc->>PageSvc: Status -> Approved Archive
+        Reviewer->>TriageSvc: executeDisposition(pageId)
+        TriageSvc->>PageSvc: Status -> Archived
+        TriageSvc->>AuditSvc: record(ARCHIVE_PAGE)
+    else Decision == DELETE (Requires non-useful + duplicate/obsolete + no legal retention)
+        TriageSvc->>PageSvc: Status -> Approved Delete
+        Reviewer->>TriageSvc: executeDisposition(pageId)
+        TriageSvc->>PageSvc: Status -> Deleted
+        TriageSvc->>LinkSvc: Mark incoming links -> BROKEN
+        TriageSvc->>AuditSvc: record(DELETE_PAGE)
+    end

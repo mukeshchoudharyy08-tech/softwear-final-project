@@ -1,0 +1,27 @@
+%%{init: {'gantt': {'leftPadding': 170, 'rightPadding': 60}}}%%
+gantt
+    title WikiMove — 42-Week Workload Estimate vs. 26-Week Licence Deadline (Case Study No. 90)
+    dateFormat YYYY-MM-DD
+    axisFormat W%W
+
+    section Governance & Build
+    Project Initiation & Charter (M1)        :milestone, m1, 2027-01-04, 0d
+    Requirements Engineering & Approval (M2) :a2, 2027-01-04, 7d
+    Architecture & UML Approval (M3)         :a3, after a2, 7d
+    Application Development (M4)             :a4, after a3, 14d
+    Import Pilot (M5)                        :a5, after a4, 7d
+
+    section Fixed-Rate Workload
+    Content Triage (14,000 / 40 = 350 pd = 23.3 wks) :crit, triage, 2027-01-04, 163d
+    Page Migration (7,000 / 25 = 280 pd = 18.7 wks)  :crit, migrate, after triage, 131d
+    Link Validation & Repair (FR-09)                 :links, 2027-06-15, 131d
+
+    section Licence & Fallback
+    LICENCE EXPIRY DEADLINE (26 Weeks = 390 pd)      :milestone, crit, dead, 2027-07-05, 0d
+    Fallback Export & Read-Only Archive Readiness    :active, fb, 2027-05-24, 42d
+    16-WEEK SCHEDULE OVERRUN (240 pd Shortfall)      :crit, delay, 2027-07-05, 112d
+
+    section QA & Closure
+    Testing & QA Verification                :qa, 2027-02-01, 270d
+    Final Deployment (M8)                    :milestone, m8, after migrate, 0d
+    Closure & Operations Handover (M9)       :milestone, m9, 2027-10-25, 0d

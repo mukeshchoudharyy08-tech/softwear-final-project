@@ -1,0 +1,27 @@
+flowchart TD
+    Start([Start: Bulk Wiki Export]) --> Import["1. Import CSV/JSON via Import Module (FR-01)"]
+    Import --> Validate["2. Validate Required Fields & Date Partitions\n(Valid / Missing / Invalid)"]
+    Validate --> Assign["3. Assign Engineering Team, Primary Owner & Backup Owner (FR-04)"]
+    Assign --> Review["4. Reviewer Inspects Page & Adds Comments (FR-06)"]
+    Review --> Decision{"5. Triage Decision Table Evaluation\n(Age alone never deletes)"}
+
+    Decision -->|Insufficient Info / Rejected| ReReview["Route to Needs Re-review"]
+    ReReview --> Review
+
+    Decision -->|KEEP| AppKeep["Approve KEEP -> Status: Approved Keep"]
+    Decision -->|ARCHIVE| AppArch["Approve ARCHIVE -> Archive Page (Status: Archived)"]
+    Decision -->|DELETE| AppDel["Approve DELETE -> Soft-Delete Page (Status: Deleted)"]
+
+    AppKeep --> Queue["6. Enqueue into Migration Queue (FR-07 Gate)"]
+    Queue --> Migrate["7. Execute Migration via PlatformAdapter (FR-08)"]
+    Migrate --> MigCheck{"Migration Succeeded?"}
+    MigCheck -->|No| Fail["Status: Migration Failed -> Retry or Re-review"]
+    Fail --> Queue
+    MigCheck -->|Yes| LinkVal["8. Run Link Validation & Old-to-New URL Mapping (FR-09)"]
+
+    LinkVal --> LinkBroken{"Any Broken Links?"}
+    LinkBroken -->|Yes| Repair["Repair / Map Broken Links to New URLs"]
+    Repair --> LinkVal
+    LinkBroken -->|No| Done(["9. Completion & Permanent Operations Handover"])
+    AppArch --> Done
+    AppDel --> Done

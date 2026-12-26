@@ -1,0 +1,47 @@
+stateDiagram-v2
+    [*] --> Imported : Bulk CSV/JSON import
+
+    Imported --> Pending_Review : Team/Owner assigned
+    Imported --> Under_Review : Direct inspection started
+    Pending_Review --> Under_Review : startReview()
+    Pending_Review --> Needs_Re_review : Missing metadata flagged
+
+    Under_Review --> Approved_Keep : Decision=KEEP & Approved
+    Under_Review --> Approved_Archive : Decision=ARCHIVE & Approved
+    Under_Review --> Approved_Delete : Decision=DELETE & Approved\n[not legal retention & duplicate/obsolete]
+    Under_Review --> Needs_Re_review : Decision Rejected / Insufficient Info
+
+    Needs_Re_review --> Pending_Review : Reassigned to team
+    Needs_Re_review --> Under_Review : Re-inspection started
+
+    Approved_Archive --> Archived : executeDisposition()
+    Approved_Archive --> Needs_Re_review : Re-opened before archive
+
+    Approved_Delete --> Deleted : executeDisposition()\n[legalRetention == false]
+    Approved_Delete --> Needs_Re_review : Re-opened before delete
+
+    Approved_Keep --> Queued_for_Migration : enqueuePage()\n[FR-07 Guard & ownerId != null]
+    Approved_Keep --> Needs_Re_review : Re-opened
+
+    Queued_for_Migration --> Migrating : runMigrationJob()
+    Queued_for_Migration --> Migration_Failed : Pre-flight failure
+
+    Migrating --> Migrated : Adapter success
+    Migrating --> Migration_Failed : Adapter error / timeout
+
+    Migration_Failed --> Queued_for_Migration : Retry migration job
+    Migration_Failed --> Needs_Re_review : Return to triage
+
+    Migrated --> Needs_Re_review : Post-migration audit exception
+    Archived --> Needs_Re_review : Unarchive request
+    Deleted --> [*]
+    Migrated --> [*]
+
+    state "Pending Review" as Pending_Review
+    state "Under Review" as Under_Review
+    state "Approved Keep" as Approved_Keep
+    state "Approved Archive" as Approved_Archive
+    state "Approved Delete" as Approved_Delete
+    state "Queued for Migration" as Queued_for_Migration
+    state "Migration Failed" as Migration_Failed
+    state "Needs Re-review" as Needs_Re_review

@@ -1,0 +1,148 @@
+classDiagram
+    class User {
+        +int id
+        +string email
+        +string fullName
+        +string role
+        +int teamId
+        +bool isActive
+        +login(email, password)
+        +getProfile()
+    }
+
+    class EngineeringTeam {
+        +int id
+        +string code
+        +string name
+        +int leadUserId
+        +float weeklyCapacityDays
+        +listWorkload()
+    }
+
+    class WikiPage {
+        +int id
+        +string externalPageId
+        +string title
+        +string content
+        +string oldUrl
+        +string newUrl
+        +date lastUpdatedAt
+        +string dateStatus
+        +string status
+        +string dataSource
+        +bool isUseful
+        +bool hasHistoricalValue
+        +bool isDuplicateOrObsolete
+        +bool legalRetentionRequired
+        +evaluateAge(threshold)
+        +transitionStatus(targetStatus)
+    }
+
+    class PageOwner {
+        +int id
+        +int pageId
+        +int ownerId
+        +int backupOwnerId
+        +int teamId
+        +string reason
+        +datetime effectiveFrom
+        +datetime effectiveTo
+        +assignOwnership()
+        +getOwnershipHistory()
+    }
+
+    class Review {
+        +int id
+        +int pageId
+        +int reviewerId
+        +string outcome
+        +string recommendedDecision
+        +string comments
+        +datetime createdAt
+        +addComment()
+    }
+
+    class TriageDecision {
+        +int id
+        +int pageId
+        +string decision
+        +int ruleId
+        +string rationale
+        +string approvalStatus
+        +int approvedBy
+        +evaluateDecisionTable()
+        +approveOrReject(outcome)
+    }
+
+    class MigrationJob {
+        +int id
+        +int pageId
+        +string adapterName
+        +string status
+        +int attemptCount
+        +string targetUrl
+        +string payloadChecksum
+        +string errorMessage
+        +enqueueApprovedKeep()
+        +runViaAdapter()
+    }
+
+    class LinkRecord {
+        +int id
+        +int sourcePageId
+        +string rawHref
+        +int targetPageId
+        +string status
+        +string mappedNewUrl
+        +scanInternalLinks()
+        +repairLink(newUrl)
+    }
+
+    class Risk {
+        +int id
+        +string riskCode
+        +string title
+        +float probability
+        +int impact
+        +float exposure
+        +int priorityRank
+        +string ownerRole
+        +string mitigationPlan
+        +calculateExposure()
+    }
+
+    class Issue {
+        +int id
+        +string issueCode
+        +string title
+        +string severity
+        +string status
+        +string ownerRole
+        +string resolutionNotes
+        +resolveIssue()
+    }
+
+    class AuditLog {
+        +int id
+        +int actorId
+        +string actorRole
+        +string module
+        +string action
+        +string entityType
+        +string entityId
+        +datetime createdAt
+        +recordEvent()
+    }
+
+    EngineeringTeam "1" --> "0..*" User : includes
+    EngineeringTeam "1" --> "0..*" WikiPage : owns pages
+    User "1" --> "0..*" WikiPage : primary/backup owner
+    WikiPage "1" *-- "1..*" PageOwner : tracks ownership history
+    WikiPage "1" *-- "0..*" Review : inspected via
+    WikiPage "1" *-- "0..*" TriageDecision : evaluated by
+    User "1" --> "0..*" Review : authors
+    User "1" --> "0..*" TriageDecision : decides/approves
+    WikiPage "1" --> "0..*" MigrationJob : queued/migrated by
+    WikiPage "1" *-- "0..*" LinkRecord : contains outbound links
+    LinkRecord "0..*" --> "0..1" WikiPage : resolves target
+    User "0..1" --> "0..*" AuditLog : triggers

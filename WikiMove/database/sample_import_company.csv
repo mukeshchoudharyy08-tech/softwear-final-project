@@ -1,0 +1,4 @@
+external_page_id,title,old_url,last_updated_at,team_code,owner_email,category,tags,content,is_critical
+COMP-1001,Payment Webhook Runbook,https://legacy-wiki.company.local/pages/comp-1001,2026-10-15,TEAM-03,reviewer.team03@wikimove.local,Runbooks,payments;webhooks,Critical webhook retry SOP referencing https://legacy-wiki.company.local/pages/demo-wiki-00001,true
+COMP-1002,Legacy Auth v1 Deprecation Notes,https://legacy-wiki.company.local/pages/comp-1002,2019-04-11,TEAM-02,reviewer.team02@wikimove.local,Architecture,auth;legacy,Deprecated v1 auth architecture kept for audit history.,false
+COMP-1003,Undated Onboarding Scratchpad,https://legacy-wiki.company.local/pages/comp-1003,,TEAM-12,,Onboarding,draft,Missing timestamp requires manual SME verification.,false

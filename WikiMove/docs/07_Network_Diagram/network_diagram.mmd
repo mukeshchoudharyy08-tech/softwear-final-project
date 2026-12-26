@@ -1,0 +1,26 @@
+flowchart TD
+    M1(["M1: Project Initiation (WBS 1.0)"]) --> A["WBS 2.0: Requirements Engineering & SRS Approval"]
+    M1 --> B["WBS 1.2: Capacity Shortfall Escalation & Fallback Plan"]
+    A --> M2(["M2: Requirements Approved (11 FRs, 6 NFRs)"])
+    M2 --> C["WBS 3.0: Architecture, DB Schema & 5 UML Diagrams"]
+    C --> M3(["M3: Architecture Approved"])
+    M3 --> D["WBS 4.0: WikiMove Backend & 12-Page Frontend Build"]
+    D --> M4(["M4: Application Built"])
+    M4 --> E["WBS 5.1-5.2: Legacy Export & Import Pilot"]
+    M4 --> T["WBS 8.1: BVA/EP/Decision Table & 14k Search Perf QA"]
+    E --> M5(["M5: Import Pilot Verified"])
+    M5 --> F["WBS 5.3 & 6.0: Full Import & Content Triage (350 pd @ 40 pg/pd) [CRITICAL PATH]"]
+    F --> M6(["M6: Triage Waves Approved"])
+    M6 --> G["WBS 7.0: Migration of Approved KEEP (280 pd @ 25 pg/pd) [CRITICAL PATH]"]
+    B --> FB["WBS 7.3: Pre-Expiry Snapshot & Read-Only Fallback before Wk 26"]
+    G --> H["WBS 8.2: Link Validation & Repair (FR-09 / NFR-01) [CRITICAL PATH]"]
+    T --> H
+    H --> M7(["M7: QA & Link Validation Passed"])
+    M7 --> I["WBS 9.0: Production Deployment & Cutover"]
+    FB --> I
+    I --> M8(["M8: Deployment Complete"])
+    M8 --> J["WBS 10.0: Permanent Ownership Handover & Closure Report"]
+    J --> M9(["M9: Handover & Closure"])
+
+    classDef crit fill:#fef2f2,stroke:#b91c1c,color:#7f1d1d,stroke-width:2px;
+    class F,G,H crit;
